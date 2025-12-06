@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuẩn Hóa Cơ Sở Dữ Liệu - Quản Lý Thư Viện</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Chuẩn Hóa Cơ Sở Dữ Liệu (Database Normalization)</h1>
+            <p class="subtitle">Ví dụ: Hệ Thống Quản Lý Thư Viện</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('normalization')">Chuẩn Hóa CSDL</button>
+            <button class="tab-btn" onclick="showTab('erd')">Sơ Đồ ERD</button>
+            <button class="tab-btn" onclick="showTab('crud')">Quản Lý Dữ Liệu</button>
+        </nav>
+
+        <!-- Tab: Chuẩn Hóa -->
+        <div id="normalization" class="tab-content active">
+            <section class="norm-section">
+                <h2>📊 Bảng Dữ Liệu Ban Đầu (Unnormalized Form - UNF)</h2>
+                <p class="explanation">Dữ liệu chưa chuẩn hóa với nhiều vấn đề: dư thừa, phụ thuộc bộ phận, nhóm lặp</p>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>MãMượn</th>
+                                <th>NgàyMượn</th>
+                                <th>MãSV</th>
+                                <th>TênSV</th>
+                                <th>Khoa</th>
+                                <th>MãSách</th>
+                                <th>TênSách</th>
+                                <th>TácGiả</th>
+                                <th>NhàXuấtBản</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unf-tbody">
+                            <!-- Data will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="issues">
+                    <h4>⚠️ Vấn đề:</h4>
+                    <ul>
+                        <li>Dư thừa dữ liệu (TênSV, Khoa lặp lại)</li>
+                        <li>Nhóm lặp (MãSách, TênSách... có nhiều giá trị)</li>
+                        <li>Khó cập nhật, xóa, thêm dữ liệu</li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="arrow">⬇️ Chuẩn Hóa 1NF</div>
+
+            <section class="norm-section">
+                <h2>📋 Dạng Chuẩn 1 (First Normal Form - 1NF)</h2>
+                <p class="explanation">Loại bỏ nhóm lặp, mỗi ô chỉ chứa giá trị đơn (atomic value)</p>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>MãMượn</th>
+                                <th>NgàyMượn</th>
+                                <th>MãSV</th>
+                                <th>TênSV</th>
+                                <th>Khoa</th>
+                                <th>MãSách</th>
+                                <th>TênSách</th>
+                                <th>TácGiả</th>
+                                <th>NhàXuấtBản</th>
+                            </tr>
+                        </thead>
+                        <tbody id="1nf-tbody">
+                            <!-- Data will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="improvements">
+                    <h4>✅ Cải thiện:</h4>
+                    <ul>
+                        <li>Mỗi ô chỉ chứa một giá trị đơn</li>
+                        <li>Khóa chính: (MãMượn, MãSách)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="arrow">⬇️ Chuẩn Hóa 2NF</div>
+
+            <section class="norm-section">
+                <h2>📑 Dạng Chuẩn 2 (Second Normal Form - 2NF)</h2>
+                <p class="explanation">Loại bỏ phụ thuộc bộ phận: mọi thuộc tính không khóa phụ thuộc đầy đủ vào toàn bộ khóa chính</p>
+                
+                <div class="multi-tables">
+                    <div class="table-group">
+                        <h4>Bảng: PhiếuMượn</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãMượn (PK)</th>
+                                    <th>NgàyMượn</th>
+                                    <th>MãSV (FK)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="2nf-phieumuon-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: SinhVien</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãSV (PK)</th>
+                                    <th>TênSV</th>
+                                    <th>Khoa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="2nf-sinhvien-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: Sách</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãSách (PK)</th>
+                                    <th>TênSách</th>
+                                    <th>TácGiả</th>
+                                    <th>NhàXuấtBản</th>
+                                </tr>
+                            </thead>
+                            <tbody id="2nf-sach-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: ChiTietMượn</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãMượn (PK, FK)</th>
+                                    <th>MãSách (PK, FK)</th>
+                                    <th>NgàyTrả</th>
+                                </tr>
+                            </thead>
+                            <tbody id="2nf-chitietmuon-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="improvements">
+                    <h4>✅ Cải thiện:</h4>
+                    <ul>
+                        <li>Loại bỏ phụ thuộc bộ phận</li>
+                        <li>Giảm dư thừa dữ liệu</li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="arrow">⬇️ Chuẩn Hóa 3NF</div>
+
+            <section class="norm-section">
+                <h2>📄 Dạng Chuẩn 3 (Third Normal Form - 3NF)</h2>
+                <p class="explanation">Loại bỏ phụ thuộc bắc cầu: thuộc tính không khóa không phụ thuộc vào thuộc tính không khóa khác</p>
+                
+                <div class="multi-tables">
+                    <div class="table-group">
+                        <h4>Bảng: PhiếuMượn</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãMượn (PK)</th>
+                                    <th>NgàyMượn</th>
+                                    <th>MãSV (FK)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-phieumuon-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: SinhVien</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãSV (PK)</th>
+                                    <th>TênSV</th>
+                                    <th>MãKhoa (FK)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-sinhvien-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: Khoa</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãKhoa (PK)</th>
+                                    <th>TênKhoa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-khoa-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: Sách</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãSách (PK)</th>
+                                    <th>TênSách</th>
+                                    <th>MãTácGiả (FK)</th>
+                                    <th>MãNXB (FK)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-sach-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: TácGiả</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãTácGiả (PK)</th>
+                                    <th>TênTácGiả</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-tacgia-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: NhàXuấtBản</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãNXB (PK)</th>
+                                    <th>TênNXB</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-nxb-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-group">
+                        <h4>Bảng: ChiTietMượn</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MãMượn (PK, FK)</th>
+                                    <th>MãSách (PK, FK)</th>
+                                    <th>NgàyTrả</th>
+                                </tr>
+                            </thead>
+                            <tbody id="3nf-chitietmuon-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="improvements">
+                    <h4>✅ Cải thiện:</h4>
+                    <ul>
+                        <li>Loại bỏ phụ thuộc bắc cầu</li>
+                        <li>Dữ liệu được tổ chức tối ưu, không dư thừa</li>
+                        <li>Dễ dàng cập nhật, bảo trì</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- Tab: ERD -->
+        <div id="erd" class="tab-content">
+            <section class="erd-section">
+                <h2>🔗 Sơ Đồ ERD (Entity-Relationship Diagram)</h2>
+                <p class="explanation">Biểu diễn các thực thể và mối quan hệ giữa chúng</p>
+                
+                <div class="erd-legend">
+                    <h4>Chú thích:</h4>
+                    <ul>
+                        <li><strong>1:1</strong> - Quan hệ một-một</li>
+                        <li><strong>1:N</strong> - Quan hệ một-nhiều</li>
+                        <li><strong>N:M</strong> - Quan hệ nhiều-nhiều</li>
+                        <li><strong>PK</strong> - Primary Key (Khóa chính)</li>
+                        <li><strong>FK</strong> - Foreign Key (Khóa ngoại)</li>
+                    </ul>
+                </div>
+
+                <div class="erd-diagram">
+                    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Khoa Entity -->
+                        <g id="khoa">
+                            <rect x="50" y="50" width="180" height="120" fill="#4CAF50" stroke="#2E7D32" stroke-width="2" rx="5"/>
+                            <text x="140" y="80" text-anchor="middle" fill="white" font-size="18" font-weight="bold">Khoa</text>
+                            <line x1="50" y1="90" x2="230" y2="90" stroke="white" stroke-width="1"/>
+                            <text x="60" y="110" fill="white" font-size="14">🔑 MãKhoa (PK)</text>
+                            <text x="60" y="130" fill="white" font-size="14">TênKhoa</text>
+                            <text x="60" y="150" fill="white" font-size="14">Trưởng Khoa</text>
+                        </g>
+
+                        <!-- SinhVien Entity -->
+                        <g id="sinhvien">
+                            <rect x="350" y="50" width="200" height="140" fill="#2196F3" stroke="#1565C0" stroke-width="2" rx="5"/>
+                            <text x="450" y="80" text-anchor="middle" fill="white" font-size="18" font-weight="bold">SinhVien</text>
+                            <line x1="350" y1="90" x2="550" y2="90" stroke="white" stroke-width="1"/>
+                            <text x="360" y="110" fill="white" font-size="14">🔑 MãSV (PK)</text>
+                            <text x="360" y="130" fill="white" font-size="14">TênSV</text>
+                            <text x="360" y="150" fill="white" font-size="14">Ngày sinh</text>
+                            <text x="360" y="170" fill="white" font-size="14">🔗 MãKhoa (FK)</text>
+                        </g>
+
+                        <!-- PhieuMuon Entity -->
+                        <g id="phieumuon">
+                            <rect x="680" y="50" width="200" height="140" fill="#FF9800" stroke="#E65100" stroke-width="2" rx="5"/>
+                            <text x="780" y="80" text-anchor="middle" fill="white" font-size="18" font-weight="bold">PhiếuMượn</text>
+                            <line x1="680" y1="90" x2="880" y2="90" stroke="white" stroke-width="1"/>
+                            <text x="690" y="110" fill="white" font-size="14">🔑 MãMượn (PK)</text>
+                            <text x="690" y="130" fill="white" font-size="14">NgàyMượn</text>
+                            <text x="690" y="150" fill="white" font-size="14">HạnTrả</text>
+                            <text x="690" y="170" fill="white" font-size="14">🔗 MãSV (FK)</text>
+                        </g>
+
+                        <!-- TacGia Entity -->
+                        <g id="tacgia">
+                            <rect x="50" y="350" width="180" height="120" fill="#9C27B0" stroke="#6A1B9A" stroke-width="2" rx="5"/>
+                            <text x="140" y="380" text-anchor="middle" fill="white" font-size="18" font-weight="bold">TácGiả</text>
+                            <line x1="50" y1="390" x2="230" y2="390" stroke="white" stroke-width="1"/>
+                            <text x="60" y="410" fill="white" font-size="14">🔑 MãTácGiả (PK)</text>
+                            <text x="60" y="430" fill="white" font-size="14">TênTácGiả</text>
+                            <text x="60" y="450" fill="white" font-size="14">Quốc tịch</text>
+                        </g>
+
+                        <!-- NXB Entity -->
+                        <g id="nxb">
+                            <rect x="50" y="560" width="180" height="120" fill="#795548" stroke="#4E342E" stroke-width="2" rx="5"/>
+                            <text x="140" y="590" text-anchor="middle" fill="white" font-size="18" font-weight="bold">NhàXuấtBản</text>
+                            <line x1="50" y1="600" x2="230" y2="600" stroke="white" stroke-width="1"/>
+                            <text x="60" y="620" fill="white" font-size="14">🔑 MãNXB (PK)</text>
+                            <text x="60" y="640" fill="white" font-size="14">TênNXB</text>
+                            <text x="60" y="660" fill="white" font-size="14">Địa chỉ</text>
+                        </g>
+
+                        <!-- Sach Entity -->
+                        <g id="sach">
+                            <rect x="350" y="450" width="200" height="160" fill="#E91E63" stroke="#C2185B" stroke-width="2" rx="5"/>
+                            <text x="450" y="480" text-anchor="middle" fill="white" font-size="18" font-weight="bold">Sách</text>
+                            <line x1="350" y1="490" x2="550" y2="490" stroke="white" stroke-width="1"/>
+                            <text x="360" y="510" fill="white" font-size="14">🔑 MãSách (PK)</text>
+                            <text x="360" y="530" fill="white" font-size="14">TênSách</text>
+                            <text x="360" y="550" fill="white" font-size="14">Năm xuất bản</text>
+                            <text x="360" y="570" fill="white" font-size="14">🔗 MãTácGiả (FK)</text>
+                            <text x="360" y="590" fill="white" font-size="14">🔗 MãNXB (FK)</text>
+                        </g>
+
+                        <!-- ChiTietMuon Entity -->
+                        <g id="chitietmuon">
+                            <rect x="680" y="450" width="200" height="140" fill="#607D8B" stroke="#37474F" stroke-width="2" rx="5"/>
+                            <text x="780" y="480" text-anchor="middle" fill="white" font-size="18" font-weight="bold">ChiTietMượn</text>
+                            <line x1="680" y1="490" x2="880" y2="490" stroke="white" stroke-width="1"/>
+                            <text x="690" y="510" fill="white" font-size="14">🔑 MãMượn (PK, FK)</text>
+                            <text x="690" y="530" fill="white" font-size="14">🔑 MãSách (PK, FK)</text>
+                            <text x="690" y="550" fill="white" font-size="14">NgàyTrả</text>
+                            <text x="690" y="570" fill="white" font-size="14">Tình trạng</text>
+                        </g>
+
+                        <!-- Relationships -->
+                        
+                        <!-- Khoa 1:N SinhVien -->
+                        <line x1="230" y1="110" x2="350" y2="110" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="280" y="100" fill="#333" font-size="14" font-weight="bold">1</text>
+                        <text x="330" y="100" fill="#333" font-size="14" font-weight="bold">N</text>
+                        <text x="260" y="140" fill="#333" font-size="12">có</text>
+
+                        <!-- SinhVien 1:N PhieuMuon -->
+                        <line x1="550" y1="120" x2="680" y2="120" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="590" y="110" fill="#333" font-size="14" font-weight="bold">1</text>
+                        <text x="660" y="110" fill="#333" font-size="14" font-weight="bold">N</text>
+                        <text x="590" y="140" fill="#333" font-size="12">tạo</text>
+
+                        <!-- PhieuMuon N:M Sach (via ChiTietMuon) -->
+                        <line x1="780" y1="190" x2="780" y2="450" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="790" y="250" fill="#333" font-size="14" font-weight="bold">1</text>
+                        <text x="790" y="430" fill="#333" font-size="14" font-weight="bold">N</text>
+                        <text x="790" y="320" fill="#333" font-size="12">có</text>
+
+                        <line x1="550" y1="530" x2="680" y2="530" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="570" y="520" fill="#333" font-size="14" font-weight="bold">1</text>
+                        <text x="660" y="520" fill="#333" font-size="14" font-weight="bold">N</text>
+                        <text x="590" y="550" fill="#333" font-size="12">trong</text>
+
+                        <!-- TacGia 1:N Sach -->
+                        <line x1="230" y1="410" x2="350" y2="490" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="240" y="440" fill="#333" font-size="14" font-weight="bold">1</text>
+                        <text x="330" y="480" fill="#333" font-size="14" font-weight="bold">N</text>
+                        <text x="260" y="465" fill="#333" font-size="12">viết</text>
+
+                        <!-- NXB 1:N Sach -->
+                        <line x1="230" y1="620" x2="350" y2="580" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="240" y="615" fill="#333" font-size="14" font-weight="bold">1</text>
+                        <text x="330" y="590" fill="#333" font-size="14" font-weight="bold">N</text>
+                        <text x="260" y="625" fill="#333" font-size="12">xuất bản</text>
+
+                        <!-- Arrow marker definition -->
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#333"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+
+                <div class="relationships-summary">
+                    <h3>📊 Tóm tắt các mối quan hệ:</h3>
+                    <div class="relationship-grid">
+                        <div class="relationship-card">
+                            <h4>Khoa ➡️ SinhVien</h4>
+                            <p><strong>1:N</strong> (Một-nhiều)</p>
+                            <p>Một khoa có nhiều sinh viên, một sinh viên thuộc một khoa</p>
+                        </div>
+                        <div class="relationship-card">
+                            <h4>SinhVien ➡️ PhiếuMượn</h4>
+                            <p><strong>1:N</strong> (Một-nhiều)</p>
+                            <p>Một sinh viên có thể tạo nhiều phiếu mượn</p>
+                        </div>
+                        <div class="relationship-card">
+                            <h4>PhiếuMượn ↔️ Sách</h4>
+                            <p><strong>N:M</strong> (Nhiều-nhiều)</p>
+                            <p>Một phiếu mượn có nhiều sách, một sách có thể có trong nhiều phiếu mượn (qua bảng ChiTietMượn)</p>
+                        </div>
+                        <div class="relationship-card">
+                            <h4>TácGiả ➡️ Sách</h4>
+                            <p><strong>1:N</strong> (Một-nhiều)</p>
+                            <p>Một tác giả viết nhiều sách, một sách có một tác giả chính</p>
+                        </div>
+                        <div class="relationship-card">
+                            <h4>NhàXuấtBản ➡️ Sách</h4>
+                            <p><strong>1:N</strong> (Một-nhiều)</p>
+                            <p>Một nhà xuất bản xuất bản nhiều sách</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Tab: CRUD -->
+        <div id="crud" class="tab-content">
+            <section class="crud-section">
+                <h2>📝 Quản Lý Dữ Liệu (CRUD Operations)</h2>
+                <p class="explanation">Thêm, Xem, Sửa, Xóa dữ liệu từ các bảng đã chuẩn hóa</p>
+
+                <div class="crud-tabs">
+                    <button class="crud-tab-btn active" onclick="showCrudTab('sinhvien')">Sinh Viên</button>
+                    <button class="crud-tab-btn" onclick="showCrudTab('sach')">Sách</button>
+                    <button class="crud-tab-btn" onclick="showCrudTab('phieumuon')">Phiếu Mượn</button>
+                </div>
+
+                <!-- SinhVien CRUD -->
+                <div id="sinhvien-crud" class="crud-content active">
+                    <h3>Quản lý Sinh Viên</h3>
+                    <form id="sinhvien-form" class="crud-form">
+                        <input type="hidden" id="sv-edit-id">
+                        <div class="form-group">
+                            <label>Mã SV:</label>
+                            <input type="text" id="sv-ma" required placeholder="VD: SV001">
+                        </div>
+                        <div class="form-group">
+                            <label>Tên SV:</label>
+                            <input type="text" id="sv-ten" required placeholder="VD: Nguyễn Văn A">
+                        </div>
+                        <div class="form-group">
+                            <label>Khoa:</label>
+                            <select id="sv-khoa" required>
+                                <option value="K001">CNTT</option>
+                                <option value="K002">Kinh tế</option>
+                                <option value="K003">Luật</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-add">➕ Thêm</button>
+                            <button type="button" class="btn-cancel" onclick="resetForm('sinhvien')">🔄 Hủy</button>
+                        </div>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table class="data-table" id="sinhvien-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã SV</th>
+                                    <th>Tên SV</th>
+                                    <th>Khoa</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sinhvien-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sach CRUD -->
+                <div id="sach-crud" class="crud-content">
+                    <h3>Quản lý Sách</h3>
+                    <form id="sach-form" class="crud-form">
+                        <input type="hidden" id="sach-edit-id">
+                        <div class="form-group">
+                            <label>Mã Sách:</label>
+                            <input type="text" id="sach-ma" required placeholder="VD: S001">
+                        </div>
+                        <div class="form-group">
+                            <label>Tên Sách:</label>
+                            <input type="text" id="sach-ten" required placeholder="VD: Lập trình Java">
+                        </div>
+                        <div class="form-group">
+                            <label>Tác giả:</label>
+                            <select id="sach-tacgia" required>
+                                <option value="TG001">Trần B</option>
+                                <option value="TG002">Lê C</option>
+                                <option value="TG003">Phạm D</option>
+                                <option value="TG004">Võ E</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>NXB:</label>
+                            <select id="sach-nxb" required>
+                                <option value="NXB001">Kim Đồng</option>
+                                <option value="NXB002">Giáo Dục</option>
+                                <option value="NXB003">Thống Kê</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-add">➕ Thêm</button>
+                            <button type="button" class="btn-cancel" onclick="resetForm('sach')">🔄 Hủy</button>
+                        </div>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table class="data-table" id="sach-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã Sách</th>
+                                    <th>Tên Sách</th>
+                                    <th>Tác giả</th>
+                                    <th>NXB</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sach-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PhieuMuon CRUD -->
+                <div id="phieumuon-crud" class="crud-content">
+                    <h3>Quản lý Phiếu Mượn</h3>
+                    <form id="phieumuon-form" class="crud-form">
+                        <input type="hidden" id="pm-edit-id">
+                        <div class="form-group">
+                            <label>Mã Phiếu:</label>
+                            <input type="text" id="pm-ma" required placeholder="VD: M001">
+                        </div>
+                        <div class="form-group">
+                            <label>Sinh viên:</label>
+                            <select id="pm-sinhvien" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày mượn:</label>
+                            <input type="date" id="pm-ngaymuon" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Sách mượn:</label>
+                            <select id="pm-sach" required multiple size="4">
+                                <!-- Populated dynamically -->
+                            </select>
+                            <small>Giữ Ctrl để chọn nhiều sách</small>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-add">➕ Thêm</button>
+                            <button type="button" class="btn-cancel" onclick="resetForm('phieumuon')">🔄 Hủy</button>
+                        </div>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table class="data-table" id="phieumuon-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã Phiếu</th>
+                                    <th>Sinh viên</th>
+                                    <th>Ngày mượn</th>
+                                    <th>Sách mượn</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="phieumuon-tbody">
+                                <!-- Data will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
